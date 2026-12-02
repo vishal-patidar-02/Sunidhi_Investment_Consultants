@@ -6,7 +6,8 @@ import { Services } from '@/components/site/services';
 import { Testimonials } from '@/components/site/testimonials';
 import { TrustStrip } from '@/components/site/trust-strip';
 import { VisitUs } from '@/components/site/visit-us';
-import { StatsStrip, WhyChooseUs } from '@/components/site/why-choose-us';
+import { Planner } from '@/components/site/planner';
+import { ContinuingCare } from '@/components/site/continuing-care';
 import { DocumentHead } from '@/components/seo/document-head';
 import { StructuredData } from '@/components/seo/structured-data';
 import { pageSeo } from '@/config/seo';
@@ -20,10 +21,10 @@ export function HomePage({ onContactClick }: { onContactClick: () => void }) {
       <StructuredData data={[websiteSchema(), organizationSchema(), personSchema(), faqSchema(getFaqs()), ...siteConfig.services.filter((service) => service.selectable !== false).map(serviceSchema)]} />
       <Hero onContactClick={onContactClick} />
       <TrustStrip />
-      <About />
       <Services />
-      <WhyChooseUs onContactClick={onContactClick} />
-      <StatsStrip />
+      <About />
+      <Planner />
+      <ContinuingCare />
       <Testimonials />
       <FAQ />
       <Contact />

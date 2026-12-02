@@ -122,8 +122,8 @@ export function ServicePage({ params }: { params: { slug?: string } }) {
             <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent text-primary">
               <Icon size={24} strokeWidth={1.7} aria-hidden="true" />
             </div>
-            <p className="text-kicker font-bold uppercase tracking-[0.22em] text-accent">Indore financial service</p>
-            <h1 className="mt-4 font-display text-[clamp(2.25rem,7vw,4.75rem)] leading-[0.96] text-primary-foreground">{service.title} in Indore</h1>
+            <p className="text-kicker font-bold uppercase tracking-[0.15em] text-[#e3c17b]">Financial guidance, made personal</p>
+            <h1 className="mt-4 font-display text-[clamp(2.25rem,7vw,4.75rem)] leading-[1.05] text-primary-foreground">{service.title}</h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-primary-foreground/82">{service.pageIntro}</p>
             <a href="#service-consultation" className="mt-8 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-bold text-primary transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70">
               {service.ctaLabel} <ArrowRight size={16} />

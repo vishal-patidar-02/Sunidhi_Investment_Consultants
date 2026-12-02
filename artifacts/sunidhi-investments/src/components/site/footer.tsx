@@ -1,105 +1,231 @@
-﻿import { siteConfig } from '@/config/site';
-import { useLocation } from 'wouter';
-import { AddressLocation } from './address-location';
-import { Logo } from './logo';
+import {
+  CalendarDays,
+  ChevronUp,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+} from "lucide-react";
+import { useLocation } from "wouter";
+import { Container } from "@/components/layout";
+import { siteConfig } from "@/config/site";
+import { Logo } from "./logo";
+import "./footer.css";
 
 const quickLinks = [
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'FAQs', href: '#faqs' },
-  { label: 'Contact', href: '#contact' },
-  { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: 'Terms & Disclaimer', href: '/terms-disclaimer' },
+  { label: "Our story", href: "#about" },
+  { label: "Our services", href: "#services" },
+  { label: "Plan your goals", href: "#planner" },
+  { label: "Client stories", href: "#testimonials" },
+  { label: "Common questions", href: "#faqs" },
+  { label: "Visit feedback", href: "/feedback" },
+];
+
+const featuredServices = [
+  { slug: "portfolio-management", label: "Portfolio management" },
+  { slug: "mutual-fund-advisory", label: "Mutual fund guidance" },
+  { slug: "mediclaim-health-insurance", label: "Health insurance" },
+  { slug: "term-insurance", label: "Life & term insurance" },
+  { slug: "retirement-planning", label: "Retirement planning" },
+  { slug: "child-education-planning", label: "Child education planning" },
 ];
 
 export function Footer() {
   const { business, contact, services, socialLinks } = siteConfig;
-  const currentYear = new Date().getFullYear();
   const [location] = useLocation();
-  const anchorPrefix = location === '/' ? '' : '/';
-  const footerServices = services.filter((service) => service.selectable !== false);
+  const prefix = location === "/" ? "" : "/";
+  const availableServices = featuredServices.filter(({ slug }) =>
+    services.some(
+      (service) => service.slug === slug && service.selectable !== false,
+    ),
+  );
 
   return (
-    <footer className="bg-[#10243d] px-4 pb-24 pt-10 text-primary-foreground sm:px-6 sm:pb-8 sm:pt-12 lg:pt-14">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-9 border-b border-primary-foreground/15 pb-8 lg:grid-cols-[1.05fr_1.35fr_.95fr] lg:items-start lg:gap-10">
-          <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
-            <a href={`${anchorPrefix}#home`} className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243d]" data-testid="link-footer-logo">
+    <footer className="site-footer" aria-label="Site footer">
+      <Container>
+        <section
+          className="footer-invitation"
+          aria-labelledby="footer-invitation-heading"
+        >
+          <div>
+            <p className="footer-eyebrow">
+              A CONVERSATION CAN CHANGE WHAT COMES NEXT
+            </p>
+            <h2 id="footer-invitation-heading">
+              Your next chapter
+              <br />
+              starts with <em>a plan.</em>
+            </h2>
+          </div>
+          <div className="footer-invitation-actions">
+            <p>
+              Bring your questions. Share your goals.
+              <br />
+              Let’s find your next step, together.
+            </p>
+            <a
+              href={`${prefix}#contact`}
+              className="footer-consultation"
+              data-testid="link-footer-consultation"
+            >
+              <CalendarDays size={18} aria-hidden="true" />
+              Book a consultation
+            </a>
+            <a
+              href={contact.whatsapp.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-whatsapp"
+            >
+              <MessageCircle size={17} aria-hidden="true" />
+              Prefer a message? Let’s chat.
+            </a>
+          </div>
+        </section>
+
+        <div className="footer-main">
+          <div className="footer-brand">
+            <a
+              href={`${prefix}#home`}
+              className="footer-brand-link"
+              aria-label={`${business.name} home`}
+              data-testid="link-footer-logo"
+            >
               <Logo variant="footer" light />
             </a>
-            <p className="mt-5 max-w-md text-sm leading-6 text-primary-foreground/72 lg:max-w-sm">{business.safeDescription}</p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[.08em] text-accent">
-              Family-first guidance
-            </div>
-            <div className="mt-5 flex justify-center gap-2.5 sm:justify-start">
+            <p className="footer-brand-description">
+              Personal financial guidance for the life you’re building and the
+              people who matter most.
+            </p>
+            <p className="footer-brand-tagline">
+              Invest wisely. Live peacefully.
+            </p>
+            <div
+              className="footer-socials"
+              role="group"
+              aria-label="Connect with Sunidhi"
+            >
               {socialLinks.map(({ label, href, icon: Icon }) => (
                 <a
                   key={label}
                   href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-primary-foreground/18 bg-white/[.04] text-primary-foreground/80 transition-colors hover:border-accent hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243d]"
-                  aria-label={label}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={
+                    href.startsWith("http") ? "noopener noreferrer" : undefined
+                  }
+                  aria-label={`Connect via ${label}`}
+                  title={label}
                   data-testid={`link-footer-${label.toLowerCase()}`}
                 >
-                  <Icon size={17} />
+                  <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
 
-          <div className="grid gap-7 sm:grid-cols-2 lg:gap-8">
-            <nav aria-label="Footer quick links">
-              <h3 className="border-b border-primary-foreground/12 pb-3 text-xs font-bold uppercase tracking-[.12em] text-accent">Quick links</h3>
-              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-1 xl:grid-cols-2">
-                {quickLinks.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href.startsWith('/') ? item.href : `${anchorPrefix}${item.href}`}
-                    className="group flex min-h-10 items-center rounded-md text-sm font-medium leading-5 text-primary-foreground/72 transition-colors hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243d]"
-                  >
-                    <span className="mr-2 h-1.5 w-1.5 rounded-full bg-accent/55 transition-colors group-hover:bg-accent" />
-                    {item.label}
+          <nav className="footer-column" aria-label="Footer navigation">
+            <h3>Explore</h3>
+            <ul>
+              {quickLinks.map(({ label, href }) => (
+                <li key={href}>
+                  <a href={href.startsWith("/") ? href : `${prefix}${href}`}>
+                    {label}
                   </a>
-                ))}
-              </div>
-            </nav>
-            <nav aria-label="Footer services">
-              <h3 className="border-b border-primary-foreground/12 pb-3 text-xs font-bold uppercase tracking-[.12em] text-accent">Our services</h3>
-              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-1 xl:grid-cols-2">
-                {footerServices.map((service) => (
-                  <a
-                    key={service.slug}
-                    href={`/services/${service.slug}`}
-                    className="group flex min-h-10 items-center rounded-md text-sm font-medium leading-5 text-primary-foreground/72 transition-colors hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243d]"
-                    data-testid={`link-footer-service-${service.slug}`}
-                  >
-                    <span className="mr-2 h-1.5 w-1.5 rounded-full bg-accent/55 transition-colors group-hover:bg-accent" />
-                    {service.title}
-                  </a>
-                ))}
-              </div>
-            </nav>
-          </div>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          <div className="rounded-lg border border-primary-foreground/12 bg-white/[.035] p-4 sm:p-5">
-            <h3 className="text-xs font-bold uppercase tracking-[.12em] text-accent">Contact</h3>
-            <div className="mt-4 grid gap-2.5 text-sm leading-5 text-primary-foreground/76">
-              <a href={contact.phone.href} className="touch-target flex w-fit items-center rounded-md font-medium hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243d]">{contact.phone.display}</a>
-              <a href={`mailto:${contact.email.primary}`} className="touch-target flex w-fit items-center rounded-md font-medium hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243d]">{contact.email.primary}</a>
-              <AddressLocation className="text-sm font-medium" dark />
-            </div>
-            <p className="mt-5 max-w-xs text-xs leading-5 text-primary-foreground/58">
-              For consultations, use the contact form or call directly during working hours.
+          <nav className="footer-column" aria-label="Footer financial services">
+            <h3>For every life stage</h3>
+            <ul>
+              {availableServices.map(({ slug, label }) => (
+                <li key={slug}>
+                  <a
+                    href={`/services/${slug}`}
+                    data-testid={`link-footer-service-${slug}`}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href={`${prefix}#services`} className="footer-all-services">
+              Explore all services
+            </a>
+          </nav>
+
+          <div className="footer-column footer-contact">
+            <h3>Let’s connect</h3>
+            <a
+              href={contact.phone.href}
+              className="footer-contact-link footer-phone"
+            >
+              <Phone size={18} strokeWidth={1.6} aria-hidden="true" />
+              <span>{contact.phone.display}</span>
+            </a>
+            <a
+              href={`mailto:${contact.email.primary}`}
+              className="footer-contact-link"
+            >
+              <Mail size={18} strokeWidth={1.6} aria-hidden="true" />
+              <span>{contact.email.primary}</span>
+            </a>
+            <address>
+              <a
+                href={contact.address.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-contact-link"
+                data-testid="link-footer-address"
+              >
+                <MapPin size={19} strokeWidth={1.6} aria-hidden="true" />
+                <span>
+                  {contact.address.lines.slice(1).map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </span>
+              </a>
+            </address>
+            <a
+              href={contact.address.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-directions"
+            >
+              Get directions
+            </a>
+            <p className="footer-visit-note">
+              Please call ahead to arrange your visit.
             </p>
           </div>
         </div>
-        <div className="flex flex-col items-center justify-between gap-2 pt-5 text-center text-xs leading-5 text-primary-foreground/55 sm:flex-row sm:text-left">
-          <span>&copy; {currentYear} {business.name}. All rights reserved.</span>
-          <span className="text-primary-foreground/68">Invest wisely. Live peacefully.</span>
+
+        <div className="footer-disclosure">
+          <ShieldCheck size={19} strokeWidth={1.5} aria-hidden="true" />
+          <p>
+            Mutual fund investments are subject to market risks. Returns,
+            insurance claims and loan approvals are subject to the relevant
+            product, provider and terms.
+          </p>
         </div>
-      </div>
+
+        <div className="footer-bottom">
+          <p>
+            © {new Date().getFullYear()} {business.name}.
+          </p>
+          <nav aria-label="Legal information">
+            <a href="/privacy-policy">Privacy policy</a>
+            <span aria-hidden="true" />
+            <a href="/terms-disclaimer">Terms & disclaimer</a>
+          </nav>
+          <a href={`${prefix}#home`} className="footer-back-top">
+            Back to top
+            <ChevronUp size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </Container>
     </footer>
   );
 }
-

@@ -30,6 +30,10 @@ export function getFaqs(): FAQItem[] {
         'Yes. Loan assistance covers guidance through loan options, documentation, and the application process. Loan approval depends on lender policies and eligibility, so sanction is never guaranteed.',
     },
     {
+      question: 'How do I share feedback or arrange a follow-up after my visit?',
+      answer: 'Use the visit feedback page to rate your experience, leave a private comment and request a follow-up. It prepares a message for Smita on WhatsApp. Review the message and tap Send there; nothing is submitted automatically.',
+    },
+    {
       question: 'Is my plan personalized?',
       answer:
         'Yes. Recommendations are shaped around your current priorities, protection needs, and future milestones rather than a one-size-fits-all product pitch.',

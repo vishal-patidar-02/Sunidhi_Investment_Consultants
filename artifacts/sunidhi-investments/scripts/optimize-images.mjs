@@ -83,7 +83,7 @@ async function optimizeImages() {
           <rect width="1200" height="630" fill="none"/>
           <text x="70" y="160" fill="#d9b56d" font-size="34" font-family="Arial, sans-serif" font-weight="700">Sunidhi Investments</text>
           <text x="70" y="250" fill="#fff8eb" font-size="62" font-family="Georgia, serif" font-weight="700">Financial Planning</text>
-          <text x="70" y="325" fill="#fff8eb" font-size="62" font-family="Georgia, serif" font-weight="700">in Indore</text>
+          <text x="70" y="325" fill="#fff8eb" font-size="62" font-family="Georgia, serif" font-weight="700">Made Personal.</text>
           <text x="72" y="400" fill="#d8deea" font-size="28" font-family="Arial, sans-serif">Mutual funds, SIPs, retirement planning,</text>
           <text x="72" y="438" fill="#d8deea" font-size="28" font-family="Arial, sans-serif">Mediclaim and family financial guidance</text>
           <text x="72" y="525" fill="#d9b56d" font-size="26" font-family="Arial, sans-serif" font-weight="700">Smita Tapadia</text>

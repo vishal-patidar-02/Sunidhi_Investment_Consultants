@@ -4,12 +4,18 @@
   "packageManager": "pnpm@10.17.1",
   "license": "MIT",
   "scripts": {
-    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
-    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "preinstall": "node scripts/check-package-manager.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "node scripts/dev.mjs",
+    "test": "node --experimental-strip-types --test scripts/tests/*.test.mjs",
+    "build": "node scripts/run-pnpm.mjs run typecheck && node scripts/run-pnpm.mjs --filter @workspace/sunidhi-investments run build && node scripts/run-pnpm.mjs --filter @workspace/api-server run build",
     "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+    "typecheck": "tsc --build && node scripts/run-pnpm.mjs -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
   "private": true,
+  "engines": {
+    "node": ">=22.15.0"
+  },
   "dependencies": {
     "@replit/connectors-sdk": "^0.4.1"
   },

@@ -1,32 +1,78 @@
-import { Check } from 'lucide-react';
-import { Container } from '@/components/layout';
-import { siteConfig } from '@/config/site';
-import { AdvisorProfile } from './advisor-profile';
-
-const planningPrinciples = [
-  'Goal-led recommendations',
-  'Transparent conversations',
-  'Protection-first thinking',
-  'Review when life changes',
-];
+import { BadgeCheck, Check, GraduationCap, Linkedin } from "lucide-react";
+import { Container } from "@/components/layout";
+import { siteConfig } from "@/config/site";
+import { PortraitPicture } from "./portrait-picture";
 
 export function About() {
-  const { business } = siteConfig;
-
+  const { contact } = siteConfig;
   return (
-    <section id="about" className="bg-background">
-      <Container className="grid gap-10 section-space lg:grid-cols-[.82fr_1.18fr] lg:items-center lg:gap-14">
-        <AdvisorProfile />
-        <div>
-          <p className="mb-4 text-kicker font-bold uppercase text-accent">About {business.name}</p>
-          <h2 className="max-w-xl font-display text-heading-fluid leading-tight text-primary">A practical advisor for <em className="text-accent">family decisions.</em></h2>
-          <p className="mt-5 max-w-xl text-body-fluid leading-7 text-muted-foreground">Planning is easier when the conversation starts with your real responsibilities: parents, children, healthcare, retirement income, liquidity, and protection.</p>
-          <p className="mt-4 max-w-xl text-body-fluid leading-7 text-muted-foreground">{business.safeDescription}</p>
-          <div className="mt-7 grid max-w-lg grid-cols-1 gap-x-8 gap-y-3 border-t border-border pt-6 sm:grid-cols-2">
-            {planningPrinciples.map((item) => (
-              <div key={item} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"><Check size={16} className="text-accent" /> {item}</div>
-            ))}
+    <section id="about" className="section-space about-section">
+      <Container className="about-layout">
+        <div className="about-image">
+          <PortraitPicture className="portrait-image" />
+          <div className="advisor-signature">
+            <span>YOUR PARTNER IN PLANNING</span>
+            <strong>Smita Tapadia</strong>
+            <p>Founder, Sunidhi Investments Consultancy</p>
           </div>
+          <div className="about-quote">
+            Thoughtful planning.
+            <br />
+            Personal guidance.
+          </div>
+        </div>
+        <div className="about-copy">
+          <p className="eyebrow">
+            <span /> A PERSON BEHIND YOUR PLAN
+          </p>
+          <h2 className="section-heading">
+            Big decisions deserve
+            <br />
+            <em>a personal touch.</em>
+          </h2>
+          <p>
+            Behind every investment is a reason. A family to protect, a dream to
+            work towards, or a future to look forward to. That’s where our
+            conversation begins.
+          </p>
+          <p>
+            Led by <strong>Smita Tapadia</strong>, Sunidhi brings investment,
+            insurance and life’s important milestones into one thoughtful
+            planning conversation. Clear explanations. Practical next steps.
+            Guidance as your priorities change.
+          </p>
+          <div className="credential-list" aria-label="Education and expertise">
+            <div>
+              <GraduationCap size={22} />
+              <div>
+                <h3>MBA in Finance</h3>
+                <p>Devi Ahilya Vishwavidyalaya (DAVV), Indore</p>
+              </div>
+            </div>
+            <div>
+              <BadgeCheck size={22} />
+              <div>
+                <h3>Executive Programme in Marketing Strategy</h3>
+                <p>Indian Institute of Management, Lucknow</p>
+              </div>
+            </div>
+          </div>
+          <div className="about-specialties">
+            <span>
+              <Check size={15} /> Life & health insurance
+            </span>
+            <span>
+              <Check size={15} /> Education & retirement planning
+            </span>
+          </div>
+          <a
+            href={contact.linkedIn.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="button-text"
+          >
+            <Linkedin size={17} /> Get to know Smita on LinkedIn
+          </a>
         </div>
       </Container>
     </section>

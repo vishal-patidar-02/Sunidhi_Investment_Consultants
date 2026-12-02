@@ -10,6 +10,9 @@ export function organizationSchema() {
     '@type': 'FinancialService',
     '@id': organizationId,
     name: business.name,
+    logo: absoluteUrl('/brand/sunidhi-header-icon-256.png'),
+    image: absoluteUrl(business.advisorProfile.photo),
+    founder: { '@id': `${absoluteUrl('/')}#smita-tapadia` },
     url: absoluteUrl('/'),
     telephone: contact.phone.display,
     email: contact.email.primary,
@@ -46,6 +49,10 @@ export function personSchema() {
     image: absoluteUrl(advisor.photo),
     jobTitle: advisor.roles,
     description: advisor.profileStatement,
+    hasCredential: advisor.qualifications.map((qualification) => ({
+      '@type': 'EducationalOccupationalCredential',
+      name: qualification,
+    })),
     worksFor: { '@id': organizationId },
     sameAs: [contact.linkedIn.href],
   };

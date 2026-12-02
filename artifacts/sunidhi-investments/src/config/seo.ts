@@ -28,13 +28,13 @@ export function absoluteUrl(path: string) {
 }
 
 export const defaultOgImage = '/og/sunidhi-investments-og.webp';
-export const defaultOgImageAlt = 'Sunidhi Investments Consultancy financial planning office in Indore';
+export const defaultOgImageAlt = 'Financial planning made personal with Smita Tapadia at Sunidhi Investments Consultancy';
 
 export const pageSeo = {
   home: {
-    title: 'Financial Planning & Investment Services in Indore | Sunidhi Investments Consultancy',
+    title: 'Financial Planning & Investment Services | Sunidhi Investments Consultancy',
     description:
-      'Sunidhi Investments Consultancy in Indore offers financial planning, mutual fund guidance, SIP planning, retirement planning, insurance support, portfolio review and loan assistance with Smita Tapadia.',
+      'Plan your financial future with Smita Tapadia at Sunidhi Investments Consultancy. Explore mutual funds, SIP planning, retirement, insurance and portfolio reviews.',
     path: '/',
   },
   about: {
@@ -73,6 +73,12 @@ export const pageSeo = {
     path: '/404',
     noindex: true,
   },
+  feedback: {
+    title: 'Share Your Visit Feedback | Sunidhi Investments Consultancy',
+    description: 'Share feedback about your consultation and request a follow-up with Smita Tapadia on WhatsApp.',
+    path: '/feedback',
+    noindex: true,
+  },
 } satisfies Record<string, SEOConfig>;
 
 export function serviceSeo(service: SiteService): SEOConfig {
@@ -92,6 +98,7 @@ export const publicRoutes = [
   ...serviceRoutes,
   pageSeo.privacy,
   pageSeo.terms,
+  pageSeo.feedback,
 ];
 
 export function routeSeo(path: string): SEOConfig {

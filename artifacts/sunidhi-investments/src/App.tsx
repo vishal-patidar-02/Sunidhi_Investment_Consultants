@@ -10,6 +10,7 @@ import { HomePage } from '@/pages/home';
 import { PrivacyPolicyPage } from '@/pages/privacy-policy';
 import { TermsDisclaimerPage } from '@/pages/terms-disclaimer';
 import { ServicePage } from '@/pages/service';
+import { FeedbackPage } from '@/pages/feedback';
 import NotFound from '@/pages/not-found';
 import {
   Route,
@@ -23,7 +24,7 @@ const queryClient = new QueryClient();
 function scrollToContact() {
   const contact = document.getElementById('contact');
   if (contact) {
-    contact.scrollIntoView({ behavior: 'smooth' });
+    contact.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     return;
   }
   window.location.href = '/#contact';
@@ -37,7 +38,7 @@ function RouteScrollRestoration() {
 
     if (hash) {
       window.requestAnimationFrame(() => {
-        document.querySelector(hash)?.scrollIntoView({ behavior: 'auto' });
+        document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: 'auto' });
       });
       return;
     }
@@ -51,9 +52,10 @@ function RouteScrollRestoration() {
 
 function Shell() {
   return (
-    <div className="sunidhi-app grain bg-background pb-16 sm:pb-0">
+    <div className="sunidhi-app bg-background pb-16 sm:pb-0">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-primary">Skip to content</a>
       <Header onContactClick={scrollToContact} />
-      <main>
+      <main id="main-content">
         <HomePage onContactClick={scrollToContact} />
       </main>
       <Footer />
@@ -64,9 +66,10 @@ function Shell() {
 
 function ServiceShell({ params }: { params: { slug?: string } }) {
   return (
-    <div className="sunidhi-app grain bg-background pb-16 sm:pb-0">
+    <div className="sunidhi-app bg-background pb-16 sm:pb-0">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-primary">Skip to content</a>
       <Header onContactClick={scrollToContact} />
-      <main>
+      <main id="main-content">
         <ServicePage params={params} />
       </main>
       <Footer />
@@ -83,6 +86,7 @@ function Router() {
         <Route path="/" component={Shell} />
         <Route path="/privacy-policy" component={PrivacyPolicyPage} />
         <Route path="/terms-disclaimer" component={TermsDisclaimerPage} />
+        <Route path="/feedback" component={FeedbackPage} />
         <Route path="/services/:slug">{(params) => <ServiceShell params={params} />}</Route>
         <Route component={NotFound} />
       </Switch>

@@ -50,7 +50,7 @@ export function getPrerenderRoutes() {
 }
 
 export function renderSitemap() {
-  const urls = publicRoutes.map((route) => `  <url><loc>${absoluteUrl(route.path)}</loc></url>`).join('\n');
+  const urls = publicRoutes.filter((route) => !('noindex' in route && route.noindex)).map((route) => `  <url><loc>${absoluteUrl(route.path)}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 

@@ -2,6 +2,14 @@
 
 Date: 2026-09-01
 
+## Implementation update — 1 December 2026
+
+The client's revised brief removes “in Indore” from the homepage financial planning title, portfolio title and social sharing image. Keep the real office address and appropriate service-specific local metadata. The original keyword research below is historical context, not a requirement to restore the removed heading.
+
+The current website includes advisor education structured data, service-specific pages, natural financial planning/SIP/retirement/insurance language, a calculator with explicit assumptions and a WhatsApp-based private feedback route. `/feedback` is prerendered for direct visits, marked `noindex`, and excluded from the sitemap. No aggregate review ratings or unconfirmed registrations have been added. Set the real `VITE_SITE_URL` before production builds.
+
+Reference: [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide).
+
 ## SERP Research Summary
 
 Fresh web research for Indore financial-service searches showed repeated ranking patterns:

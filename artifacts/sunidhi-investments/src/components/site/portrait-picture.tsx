@@ -4,9 +4,10 @@ type PortraitPictureProps = {
   className?: string;
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
+  sizes?: string;
 };
 
-export function PortraitPicture({ className, loading = 'lazy', fetchPriority = 'auto' }: PortraitPictureProps) {
+export function PortraitPicture({ className, loading = 'lazy', fetchPriority = 'auto', sizes = '(min-width: 1024px) 560px, (min-width: 640px) 460px, min(100vw - 2rem, 390px)' }: PortraitPictureProps) {
   const advisor = siteConfig.business.advisorProfile;
 
   return (
@@ -14,12 +15,12 @@ export function PortraitPicture({ className, loading = 'lazy', fetchPriority = '
       <source
         type="image/avif"
         srcSet="/images/portrait/smita-tapadia-480.avif 480w, /images/portrait/smita-tapadia-768.avif 768w, /images/portrait/smita-tapadia-1120.avif 1120w"
-        sizes="(min-width: 1024px) 560px, (min-width: 640px) 460px, min(100vw - 2rem, 390px)"
+        sizes={sizes}
       />
       <source
         type="image/webp"
         srcSet="/images/portrait/smita-tapadia-480.webp 480w, /images/portrait/smita-tapadia-768.webp 768w, /images/portrait/smita-tapadia-1120.webp 1120w"
-        sizes="(min-width: 1024px) 560px, (min-width: 640px) 460px, min(100vw - 2rem, 390px)"
+        sizes={sizes}
       />
       <img
         src="/images/portrait/smita-tapadia-1120.webp"

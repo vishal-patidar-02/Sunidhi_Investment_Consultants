@@ -3,7 +3,14 @@ import { absoluteUrl, defaultOgImage, defaultOgImageAlt, type SEOConfig } from '
 import { siteConfig } from '@/config/site';
 
 function setMeta(selector: string, attr: 'content' | 'href', value: string) {
-  const element = document.head.querySelector(selector);
+  let element = document.head.querySelector(selector);
+  if (!element) {
+    const match = selector.match(/^(meta|link)\[(name|property|rel)="([^"]+)"\]$/);
+    if (!match) return;
+    element = document.createElement(match[1]);
+    element.setAttribute(match[2], match[3]);
+    document.head.appendChild(element);
+  }
   if (element) {
     element.setAttribute(attr, value);
   }

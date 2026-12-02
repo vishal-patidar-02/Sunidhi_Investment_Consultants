@@ -1,117 +1,298 @@
-import { type FormEvent, useState } from 'react';
-import { ArrowRight, Check, Mail, MessageCircle, Phone, Sparkles } from 'lucide-react';
-import { ContactServiceSchema } from '@workspace/api-zod/contact';
-import { Container } from '@/components/layout';
-import { siteConfig } from '@/config/site';
-import { AddressLocation } from './address-location';
-
-type ContactState = 'idle' | 'success' | 'error';
-
-function buildWhatsAppUrl(phoneHref: string, message: string) {
-  const phone = phoneHref.replace('https://wa.me/', '').split('?')[0];
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-}
+import { type FormEvent, useEffect, useState } from "react";
+import { Check, ChevronDown, Mail, MessageCircle, Phone } from "lucide-react";
+import { ContactInquiryRequestSchema } from "@workspace/api-zod/contact";
+import { Container } from "@/components/layout";
+import { siteConfig } from "@/config/site";
+import { buildWhatsAppUrl, enquiryMessage } from "@/lib/whatsapp";
 
 export function Contact() {
-  const [contactState, setContactState] = useState<ContactState>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [whatsAppUrl, setWhatsAppUrl] = useState('');
-  const { business, contact, services } = siteConfig;
-  const selectableServices = services.filter((service) => service.selectable !== false);
-
-  const handleContact = (event: FormEvent<HTMLFormElement>) => {
+  const [service, setService] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [draft, setDraft] = useState("");
+  const { contact, business } = siteConfig;
+  useEffect(() => {
+    const handle = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ service: string; message?: string }>
+      ).detail;
+      setService(detail.service);
+      if (detail.message) setMessage(detail.message);
+      setDraft("");
+      setError("");
+    };
+    window.addEventListener("sunidhi:consultation", handle);
+    return () => window.removeEventListener("sunidhi:consultation", handle);
+  }, []);
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     const form = event.currentTarget;
+    if (!form.reportValidity()) return;
     const data = new FormData(form);
-    const name = String(data.get('name') || '').trim();
-    const phone = String(data.get('phone') || '').trim();
-    const email = String(data.get('email') || '').trim();
-    const service = ContactServiceSchema.safeParse(String(data.get('interest') || ''));
-    const message = String(data.get('message') || '').trim();
-    const consent = data.get('consent') === 'on';
-
-    if (!service.success) {
-      setContactState('error');
-      setErrorMessage('Please select a service of interest.');
+    const result = ContactInquiryRequestSchema.safeParse({
+      name: data.get("name"),
+      phone: data.get("phone"),
+      email: data.get("email"),
+      service,
+      message,
+      consent: data.get("consent") === "on",
+      website: data.get("website"),
+    });
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      const labels: Record<string, string> = {
+        name: "your full name (2–120 characters)",
+        phone: "a valid phone number",
+        email: "a valid email address",
+        service: "a service of interest",
+        message: "a message with 5–2,000 characters",
+        consent: "your consent to be contacted",
+      };
+      setError(
+        `Please enter ${labels[String(issue?.path[0])] ?? "valid details"}.`,
+      );
       return;
     }
-
-    if (!consent) {
-      setContactState('error');
-      setErrorMessage('Please acknowledge consent before submitting.');
+    if (result.data.website) {
+      setError("Unable to prepare this request. Please contact us directly.");
       return;
     }
-
-    if (!name || !phone || !message) {
-      setContactState('error');
-      setErrorMessage('Please fill your name, phone number, and message.');
-      return;
-    }
-
-    const whatsAppMessage = [
-      `Hello ${business.ownerName} ji, I would like to book a consultation with ${business.name}.`,
-      '',
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      email ? `Email: ${email}` : '',
-      `Service: ${service.data}`,
-      `Message: ${message}`,
-      '',
-      'Please guide me for the next step.',
-    ].filter(Boolean).join('\n');
-
-    const nextUrl = buildWhatsAppUrl(contact.whatsapp.href, whatsAppMessage);
-    setWhatsAppUrl(nextUrl);
-    setContactState('success');
-    setErrorMessage('');
-    window.open(nextUrl, '_blank', 'noopener,noreferrer');
-    form.reset();
-  };
-
+    const url = buildWhatsAppUrl(
+      contact.whatsapp.href,
+      enquiryMessage({
+        ...result.data,
+        time: String(data.get("time")),
+        followUp: data.get("followUp") === "on",
+      }),
+    );
+    setError("");
+    setDraft(url);
+  }
   return (
-    <section id="contact" className="bg-primary px-4 section-space text-primary-foreground sm:px-6">
-      <Container className="grid gap-12 px-0 lg:grid-cols-[.82fr_1.18fr] lg:items-start lg:px-2">
-        <div>
-          <p className="mb-4 text-kicker font-bold uppercase text-accent">Let us connect</p>
-          <h2 className="max-w-lg font-display text-heading-fluid leading-[1.05]">Your next chapter starts with a <em className="text-accent">conversation.</em></h2>
-          <p className="mt-5 max-w-md text-body-fluid leading-7 text-primary-foreground/68">Tell us a little about where you are headed. {business.ownerName} can help you think through portfolio reviews, wealth goals, insurance protection, mutual funds, retirement, child education, tax-saving, general insurance, and loan-related needs.</p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <a href={contact.phone.href} className="touch-target touch-press flex items-center gap-3 rounded-lg border border-primary-foreground/15 bg-primary-foreground/7 px-3 text-sm font-semibold text-primary-foreground/86 transition-colors hover:text-accent" data-testid="link-contact-phone"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20"><Phone size={15} /></div> {contact.phone.display}</a>
-            <a href={contact.whatsapp.href} target="_blank" rel="noopener noreferrer" className="touch-target touch-press flex items-center gap-3 rounded-lg border border-primary-foreground/15 bg-primary-foreground/7 px-3 text-sm font-semibold text-primary-foreground/86 transition-colors hover:text-accent" data-testid="link-contact-whatsapp"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20"><MessageCircle size={15} /></div> WhatsApp {contact.phone.display}</a>
-            <a href={`mailto:${contact.email.primary}`} className="touch-target touch-press flex items-center gap-3 rounded-lg border border-primary-foreground/15 bg-primary-foreground/7 px-3 text-sm font-semibold text-primary-foreground/86 transition-colors hover:text-accent" data-testid="link-contact-email"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20"><Mail size={15} /></div> {contact.email.primary}</a>
-            <a href={`mailto:${contact.email.alternative}`} className="touch-target touch-press flex items-center gap-3 rounded-lg border border-primary-foreground/15 bg-primary-foreground/7 px-3 text-sm font-semibold text-primary-foreground/86 transition-colors hover:text-accent" data-testid="link-contact-alt-email"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20"><Mail size={15} /></div> {contact.email.alternative}</a>
-            <AddressLocation className="rounded-lg border border-primary-foreground/15 bg-primary-foreground/7 p-3 text-sm font-semibold sm:col-span-2 lg:col-span-1" dark />
+    <section id="contact" className="contact-section section-space">
+      <Container className="contact-layout">
+        <div className="contact-copy">
+          <p className="eyebrow">
+            <span /> YOUR FIRST STEP STARTS HERE
+          </p>
+          <h2 className="section-heading">
+            Let’s make room
+            <br />
+            for <em>your future.</em>
+          </h2>
+          <p>
+            A question, a goal, or simply a place to start. Tell us what’s on
+            your mind, and let’s take the next step together.
+          </p>
+          <div className="contact-methods">
+            <a href={contact.phone.href}>
+              <Phone size={20} />
+              <div>
+                <span>A CONVERSATION AWAY</span>
+                <strong>{contact.phone.display}</strong>
+              </div>
+            </a>
+            <a href={`mailto:${contact.email.primary}`}>
+              <Mail size={20} />
+              <div>
+                <span>DROP US A NOTE</span>
+                <strong>{contact.email.primary}</strong>
+              </div>
+            </a>
+            <a
+              href={contact.whatsapp.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={20} />
+              <div>
+                <span>KEEP IT SIMPLE</span>
+                <strong>Connect on WhatsApp</strong>
+              </div>
+            </a>
+          </div>
+          <div className="contact-note">
+            <Check size={18} />
+            <p>
+              Personal details stay on your device until you choose to send your
+              message on WhatsApp.
+            </p>
           </div>
         </div>
-        <div className="rounded-xl bg-card p-5 text-primary shadow-2xl shadow-black/20 sm:p-8">
-          {contactState === 'success' ? (
-            <div className="flex min-h-[390px] flex-col items-center justify-center text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary"><Check size={28} /></div>
-              <h3 className="mt-6 font-display text-3xl">WhatsApp is ready.</h3>
-              <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">Your message opened in WhatsApp. Please tap Send there to complete your consultation request.</p>
-              <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="touch-target mt-7 flex items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-bold text-primary" data-testid="link-contact-whatsapp-ready">Open WhatsApp again <MessageCircle size={16} /></a>
-              <button onClick={() => { setContactState('idle'); setWhatsAppUrl(''); }} className="mt-5 text-sm font-bold text-primary underline decoration-accent decoration-2 underline-offset-4" data-testid="button-contact-another">Create another message</button>
-            </div>
-          ) : (
-            <form onSubmit={handleContact} noValidate>
-              <div className="mb-6 flex items-center justify-between"><div><p className="text-kicker font-bold uppercase text-accent">Book a consultation</p><h3 className="mt-2 font-display text-3xl leading-tight text-primary">Plan with purpose.</h3></div><Sparkles className="text-accent" size={25} /></div>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <label className="text-sm font-bold text-primary">Full name<input name="name" placeholder="e.g. Ananya Sharma" required className="input-field mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3.5 text-base font-normal text-primary placeholder:text-muted-foreground/70 sm:text-sm" data-testid="input-contact-name" /></label>
-                <label className="text-sm font-bold text-primary">Phone number<input name="phone" type="tel" placeholder="+91 98930 91404" required className="input-field mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3.5 text-base font-normal text-primary placeholder:text-muted-foreground/70 sm:text-sm" data-testid="input-contact-phone" /></label>
+        <div className="contact-form-card">
+          {draft && (
+            <div className="enquiry-ready" role="status">
+              <div className="ready-icon">
+                <Check size={28} />
               </div>
-              <label className="mt-5 block text-sm font-bold text-primary">Email address <span className="font-normal text-muted-foreground">(optional)</span><input name="email" type="email" placeholder="you@example.com" className="input-field mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3.5 text-base font-normal text-primary placeholder:text-muted-foreground/70 sm:text-sm" data-testid="input-contact-email" /></label>
-              <label className="mt-5 block text-sm font-bold text-primary">Service of interest<select name="interest" defaultValue="" required className="input-field mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3.5 text-base font-normal text-primary sm:text-sm" data-testid="select-contact-interest"><option value="" disabled>Select an area of interest</option>{selectableServices.map((service) => <option key={service.slug} value={service.title}>{service.title}</option>)}</select></label>
-              <label className="mt-5 block text-sm font-bold text-primary">Message<textarea name="message" rows={3} required placeholder="Tell us what you are planning for..." className="input-field mt-2 w-full resize-none rounded-md border border-border bg-background px-3.5 py-3 text-base font-normal text-primary placeholder:text-muted-foreground/70 sm:text-sm" data-testid="textarea-contact-message" /></label>
-              <label className="mt-5 flex items-start gap-3 text-sm font-semibold leading-6 text-primary">
-                <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 rounded border-border accent-primary" data-testid="checkbox-contact-consent" />
-                I consent to {business.name} contacting me about this inquiry using the details provided.
-              </label>
-              {contactState === 'error' && <p className="mt-4 text-sm font-semibold text-red-700" data-testid="status-contact-error">{errorMessage}</p>}
-              <button type="submit" className="touch-target mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-bold text-primary transition-all hover:bg-accent/85" data-testid="button-contact-submit">Continue on WhatsApp <ArrowRight size={16} /></button>
-              <p className="mt-4 text-center text-sm text-muted-foreground">WhatsApp opens with your message. Tap Send there to complete.</p>
-            </form>
+              <p className="eyebrow">YOUR NEXT STEP</p>
+              <h3>Your message is ready.</h3>
+              <p>
+                Open WhatsApp, review your details, then tap{" "}
+                <strong>Send</strong> to complete your enquiry. Smita can
+                confirm the consultation time with you there.
+              </p>
+              <a
+                href={draft}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button-primary"
+                data-testid="link-contact-whatsapp-ready"
+              >
+                <MessageCircle size={18} /> Open WhatsApp to send
+              </a>
+              <button
+                className="button-text"
+                onClick={() => setDraft("")}
+                data-testid="button-contact-another"
+              >
+                Edit my details
+              </button>
+              <p className="ready-note">Your enquiry has not been sent yet.</p>
+            </div>
           )}
+          <form onSubmit={submit} noValidate hidden={Boolean(draft)}>
+            <p className="eyebrow">LET’S GET TO KNOW YOU</p>
+            <h3>Start a conversation.</h3>
+            <p className="form-intro">
+              A few details to make our first conversation meaningful.
+            </p>
+            <div className="form-row">
+              <label>
+                Full name <span aria-hidden="true">*</span>
+                <input
+                  name="name"
+                  autoComplete="name"
+                  minLength={2}
+                  maxLength={120}
+                  placeholder="Your full name"
+                  required
+                  data-testid="input-contact-name"
+                />
+              </label>
+              <label>
+                Phone number <span aria-hidden="true">*</span>
+                <input
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  minLength={8}
+                  maxLength={20}
+                  placeholder="Your phone number"
+                  required
+                  data-testid="input-contact-phone"
+                />
+              </label>
+            </div>
+            <label>
+              Email address <span className="optional">(optional)</span>
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                maxLength={160}
+                placeholder="you@example.com"
+                data-testid="input-contact-email"
+              />
+            </label>
+            <div className="form-row">
+              <label>
+                I’d like help with <span aria-hidden="true">*</span>
+                <span className="select-wrap">
+                  <select
+                    name="interest"
+                    value={service}
+                    onChange={(event) => setService(event.target.value)}
+                    required
+                    data-testid="select-contact-interest"
+                  >
+                    <option value="" disabled>
+                      Select a service
+                    </option>
+                    {siteConfig.services
+                      .filter((item) => item.selectable !== false)
+                      .map((item) => (
+                        <option key={item.slug} value={item.title}>
+                          {item.title}
+                        </option>
+                      ))}
+                  </select>
+                  <ChevronDown size={16} />
+                </span>
+              </label>
+              <label>
+                Best time to connect
+                <span className="select-wrap">
+                  <select name="time" defaultValue="Anytime">
+                    <option>Anytime</option>
+                    <option>Morning (9 am–12 pm)</option>
+                    <option>Afternoon (12–5 pm)</option>
+                    <option>Evening (5–7 pm)</option>
+                  </select>
+                  <ChevronDown size={16} />
+                </span>
+              </label>
+            </div>
+            <label>
+              What are you planning for? <span aria-hidden="true">*</span>
+              <textarea
+                name="message"
+                rows={3}
+                minLength={5}
+                maxLength={2000}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="A goal, a question, or a little about your plans…"
+                required
+                data-testid="textarea-contact-message"
+              />
+            </label>
+            <div className="honeypot" aria-hidden="true">
+              <label>
+                Website
+                <input name="website" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+            <label className="form-check">
+              <input
+                name="consent"
+                type="checkbox"
+                required
+                data-testid="checkbox-contact-consent"
+              />
+              <span>
+                I agree to {business.name} contacting me about this enquiry.{" "}
+                <a href="/privacy-policy">Privacy policy</a>
+              </span>
+            </label>
+            <label className="form-check">
+              <input name="followUp" type="checkbox" />
+              <span>
+                You may follow up with me about this enquiry after our
+                conversation. <span className="optional">(optional)</span>
+              </span>
+            </label>
+            {error && (
+              <p
+                className="form-error"
+                role="alert"
+                data-testid="status-contact-error"
+              >
+                {error}
+              </p>
+            )}
+            <button
+              className="button-primary form-submit"
+              type="submit"
+              data-testid="button-contact-submit"
+            >
+              <MessageCircle size={18} /> Prepare my WhatsApp enquiry
+            </button>
+            <p className="form-footnote">
+              Review your message before you send. No obligation, just a
+              conversation.
+            </p>
+          </form>
         </div>
       </Container>
     </section>

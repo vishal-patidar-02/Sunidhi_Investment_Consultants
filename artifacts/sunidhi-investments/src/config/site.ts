@@ -185,21 +185,19 @@ export const siteConfig = {
   },
   contact,
   navigation: [
-    { label: 'Home', href: '#home' },
-    { label: 'About Us', href: '#about' },
-    { label: 'Services', href: '#services' },
-    { label: 'Why Choose Us', href: '#why-us' },
-    { label: 'Testimonials', href: '#testimonials' },
+    { label: 'About us', href: '#about' },
+    { label: 'Our services', href: '#services' },
+    { label: 'Your goals', href: '#planner' },
+    { label: 'Client stories', href: '#testimonials' },
     { label: 'FAQs', href: '#faqs' },
-    { label: 'Contact Us', href: '#contact' },
   ],
   services: [
     {
       slug: 'portfolio-management',
       title: contactServiceTitles[0],
-      metaTitle: 'Portfolio Management Guidance in Indore | Sunidhi Investments Consultancy',
+      metaTitle: 'Portfolio Management Guidance | Sunidhi Investments Consultancy',
       metaDescription:
-        'Portfolio management guidance in Indore for review, diversification, risk alignment and goal-based investment organization.',
+        'Portfolio management guidance for review, diversification, risk alignment and goal-based investment organization.',
       description:
         'Review, diversification and portfolio-alignment guidance for existing and new investments.',
       pageIntro:

@@ -1,89 +1,148 @@
-﻿import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { Link } from 'wouter';
-import { Container } from '@/components/layout';
-import { siteConfig } from '@/config/site';
+import { useState } from "react";
+import { ChevronDown, Plus } from "lucide-react";
+import { Link } from "wouter";
+import { Container } from "@/components/layout";
+import { siteConfig } from "@/config/site";
+import { requestConsultation } from "@/lib/contact-intent";
 
-const servicePageDisabledSlug = 'explore-all-financial-services';
-
+const groups = [
+  { name: "All services", slugs: null },
+  {
+    name: "Invest & grow",
+    slugs: [
+      "portfolio-management",
+      "wealth-management",
+      "mutual-fund-advisory",
+      "sip-planning",
+      "tax-saving-investments",
+    ],
+  },
+  {
+    name: "Protect your family",
+    slugs: [
+      "term-insurance",
+      "mediclaim-health-insurance",
+      "personal-accident-insurance-claims-assistance",
+      "warehouse-other-general-insurance-solutions",
+    ],
+  },
+  {
+    name: "Plan your milestones",
+    slugs: [
+      "retirement-planning",
+      "child-education-planning",
+      "loan-assistance",
+    ],
+  },
+];
+const featured = [
+  "mutual-fund-advisory",
+  "portfolio-management",
+  "mediclaim-health-insurance",
+  "retirement-planning",
+  "child-education-planning",
+  "term-insurance",
+];
 export function Services() {
-  const [showAllServices, setShowAllServices] = useState(false);
-  const visibleServices = showAllServices ? siteConfig.services : siteConfig.services.slice(0, 4);
-  const hiddenServiceCount = siteConfig.services.length - visibleServices.length;
-
+  const [group, setGroup] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const services = siteConfig.services.filter(
+    (service) => service.selectable !== false,
+  );
+  const visible =
+    group > 0
+      ? services.filter((service) =>
+          (groups[group].slugs as string[]).includes(service.slug),
+        )
+      : expanded
+        ? services
+        : featured.map((slug) =>
+            services.find((service) => service.slug === slug)!,
+          );
   return (
-    <section id="services" className="bg-[#f1eee7] section-space">
+    <section id="services" className="services-section section-space">
       <Container>
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div className="section-intro">
           <div>
-            <p className="mb-4 text-kicker font-bold uppercase text-accent">What we do</p>
-            <h2 className="max-w-2xl font-display text-heading-fluid leading-tight text-primary">
-              Financial services that <em className="text-accent">fit real life.</em>
+            <p className="eyebrow">
+              <span /> A PLAN FOR EVERY PART OF LIFE
+            </p>
+            <h2 className="section-heading">
+              Different goals.
+              <br />
+              <em>One trusted relationship.</em>
             </h2>
           </div>
-          <p className="max-w-sm text-body-fluid leading-7 text-muted-foreground">
-            Portfolio guidance, wealth planning, insurance support, retirement and education planning, tax-aware options, general insurance, and loan assistance from one advisory relationship.
+          <p>
+            Build your wealth. Protect your loved ones. Prepare for what comes
+            next. Find the guidance that fits your life.
           </p>
         </div>
-
-        <div className="mt-10 grid items-stretch gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
-          {visibleServices.map(({ slug, title, description, icon: Icon, ctaLabel }) => {
-            const hasServicePage = slug !== servicePageDisabledSlug;
-
-            return (
-              <article
-                key={slug}
-                className="service-card interactive-lift touch-press group flex h-full flex-col rounded-lg border border-border/80 bg-card p-4 transition-all duration-300 sm:p-5 lg:p-6"
+        <div
+          className="service-filters"
+          role="group"
+          aria-label="Filter financial services"
+        >
+          {groups.map(({ name }, index) => (
+            <button
+              key={name}
+              onClick={() => setGroup(index)}
+              aria-pressed={group === index}
+              className={group === index ? "selected" : ""}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="services-grid">
+          {visible.map(({ slug, title, description, icon: Icon }) => (
+            <article className="service-tile" key={slug}>
+              <div className="service-tile-top">
+                <div className="service-tile-icon">
+                  <Icon size={26} strokeWidth={1.5} />
+                </div>
+                <Link
+                  href={`/services/${slug}`}
+                  className="service-detail-icon"
+                  aria-label={`Learn about ${title}`}
+                >
+                  <Plus size={20} />
+                </Link>
+              </div>
+              <h3>
+                <Link href={`/services/${slug}`}>{title}</Link>
+              </h3>
+              <p>{description}</p>
+              <button
+                className="service-consult"
+                onClick={() => requestConsultation(title)}
+                data-testid={`link-service-${slug}`}
               >
-                <div className="flex flex-1 items-start gap-4 sm:block">
-                  <div className="service-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-secondary text-primary sm:h-12 sm:w-12">
-                    <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-heading text-base font-bold leading-6 text-primary sm:mt-6">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground sm:min-h-[116px] lg:min-h-[108px]">{description}</p>
-                  </div>
-                </div>
-
-                <div className={`mt-4 grid gap-2 ${hasServicePage ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                  <a
-                    href="#contact"
-                    aria-label={`${ctaLabel} for ${title}`}
-                    className="touch-target touch-press inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                    data-testid={`link-service-${slug}`}
-                  >
-                    <span className="whitespace-nowrap">Consult</span>
-                    <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
-                  </a>
-
-                  {hasServicePage ? (
-                    <Link
-                      href={`/services/${slug}`}
-                      aria-label={`Learn more about ${title}`}
-                      className="touch-target touch-press inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 text-[13px] font-bold text-primary transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                    >
-                      <span className="whitespace-nowrap">Learn more</span>
-                      <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
-                    </Link>
-                  ) : null}
-                </div>
-              </article>
-            );
-          })}
+                Let’s discuss{" "}
+                {title === "Mediclaim & Health Insurance"
+                  ? "health cover"
+                  : "your goals"}
+              </button>
+            </article>
+          ))}
         </div>
-
-        <div className="mt-8 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAllServices((isShown) => !isShown)}
-            className="touch-target touch-press inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[#f1eee7]"
-            aria-expanded={showAllServices}
-            data-testid="button-toggle-services"
-          >
-            {showAllServices ? 'Show fewer services' : `Explore all services${hiddenServiceCount > 0 ? ` (${hiddenServiceCount} more)` : ''}`}
-            <ArrowRight size={16} className={`transition-transform ${showAllServices ? '-rotate-90' : 'rotate-90'}`} aria-hidden="true" />
-          </button>
-        </div>
+        {group === 0 && (
+          <div className="services-more">
+            <button
+              className="button-outline"
+              onClick={() => setExpanded(!expanded)}
+              aria-expanded={expanded}
+              data-testid="button-toggle-services"
+            >
+              {expanded ? "Show featured services" : "Explore all 12 services"}
+              <ChevronDown size={16} className={expanded ? "rotate-180" : ""} />
+            </button>
+            <span>
+              Not sure where to start?{" "}
+              <a href="#contact">We’ll help you find your first step.</a>
+            </span>
+          </div>
+        )}
       </Container>
     </section>
   );

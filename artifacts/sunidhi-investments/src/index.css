@@ -1,6 +1,7 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './redesign.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -29,29 +30,29 @@
 }
 
 :root {
-  --background: 42 44% 97%;
+  --background: 210 25% 98%;
   --foreground: 215 42% 16%;
-  --border: 39 24% 86%;
-  --input: 39 24% 82%;
+  --border: 213 20% 88%;
+  --input: 213 20% 82%;
   --ring: 39 58% 53%;
   --card: 0 0% 100%;
   --card-foreground: 215 42% 16%;
-  --primary: 215 58% 20%;
-  --primary-foreground: 42 44% 97%;
+  --primary: 215 45% 19%;
+  --primary-foreground: 210 25% 98%;
   --secondary: 41 70% 92%;
   --secondary-foreground: 215 48% 22%;
   --muted: 42 28% 93%;
-  --muted-foreground: 215 16% 45%;
-  --accent: 40 57% 54%;
+  --muted-foreground: 215 14% 41%;
+  --accent: 35 56% 38%;
   --accent-foreground: 215 52% 17%;
   --app-font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --app-font-serif: 'Libre Baskerville', Georgia, serif;
+  --app-font-serif: 'Cormorant Garamond', Georgia, serif;
   --app-font-mono: ui-monospace, SFMono-Regular, monospace;
   --radius: .75rem;
-  --space-section: clamp(3.75rem, 9vw, 7.5rem);
+  --space-section: clamp(4rem, 7vw, 6.5rem);
   --type-kicker: clamp(.72rem, .7rem + .08vw, .8rem);
   --type-body: clamp(1rem, .97rem + .16vw, 1.125rem);
-  --type-h2: clamp(2rem, 1.65rem + 1.5vw, 3.5rem);
+  --type-h2: clamp(2.5rem, 1.8rem + 2.3vw, 3.75rem);
   --type-hero: clamp(2.85rem, 2.22rem + 2.75vw, 5rem);
 }
 
@@ -99,7 +100,7 @@
   .measure-readable { max-width: 68ch; }
 }
 
-.sunidhi-app { overflow-x: hidden; }
+.sunidhi-app { overflow-x: clip; }
 .section-space { padding-block: var(--space-section); }
 .text-kicker { font-size: var(--type-kicker); letter-spacing: .15em; }
 .text-body-fluid { font-size: var(--type-body); }

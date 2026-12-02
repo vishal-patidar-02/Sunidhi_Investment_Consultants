@@ -1,63 +1,199 @@
-import { ArrowRight, Check, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
-import { Container } from '@/components/layout';
-import { siteConfig } from '@/config/site';
-import { PortraitPicture } from './portrait-picture';
+import {
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Container } from "@/components/layout";
+import { PortraitPicture } from "./portrait-picture";
 
-type HeroProps = {
-  onContactClick: () => void;
-};
+const slides = [
+  {
+    image: "/images/goals/investment.webp",
+    alt: "A growing plant on a stack of coins in the morning light",
+    category: "GROW WITH PURPOSE",
+    title: "Small steps today. A stronger tomorrow.",
+    copy: "Mutual funds, SIPs & portfolio planning",
+  },
+  {
+    image: "/images/goals/education.webp",
+    alt: "Graduates celebrating an important education milestone",
+    category: "MAKE ROOM FOR BIG DREAMS",
+    title: "Their next chapter starts with your plan.",
+    copy: "Child education & goal-based planning",
+  },
+  {
+    image: "/images/goals/retirement.webp",
+    alt: "A peaceful mountain lake framed by forests and mountain peaks",
+    category: "LOOK FORWARD TO MORE",
+    title: "A future with time for what you love.",
+    copy: "Retirement & long-term wealth planning",
+  },
+];
 
-export function Hero({ onContactClick }: HeroProps) {
-  const { business, contact } = siteConfig;
-
+export function Hero({ onContactClick }: { onContactClick: () => void }) {
+  const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPlaying(!media.matches);
+    const change = () => setPlaying(!media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  useEffect(() => {
+    if (!playing || interacting) return;
+    const interval = window.setInterval(() => {
+      if (!document.hidden) setActive((value) => (value + 1) % slides.length);
+    }, 6500);
+    return () => window.clearInterval(interval);
+  }, [playing, interacting]);
+  const select = (index: number) => {
+    setActive((index + slides.length) % slides.length);
+    setPlaying(false);
+  };
   return (
-    <section id="home" className="relative overflow-hidden bg-primary text-primary-foreground">
-      <div className="hero-grid absolute inset-0 opacity-35" />
-      <div className="wood-ribbon absolute bottom-0 right-0 hidden h-full w-[34%] opacity-20 md:block" />
-      <Container className="relative grid gap-7 pb-12 pt-5 sm:pb-16 sm:pt-10 lg:min-h-[680px] lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:gap-12 lg:py-20">
-        <div className="relative order-1 lg:order-2">
-          <div className="portrait-mask relative mx-auto aspect-[4/4.35] w-full max-w-[390px] overflow-hidden rounded-xl border border-primary-foreground/15 shadow-2xl shadow-black/25 sm:max-w-[460px] lg:max-w-[560px]">
-            <PortraitPicture className="portrait-image h-full w-full" loading="eager" fetchPriority="high" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-primary/72 to-transparent" />
-            <div className="absolute bottom-3 left-3 right-3 rounded-lg border border-primary-foreground/18 bg-primary/88 p-3 backdrop-blur sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-[285px] sm:p-4">
-              <p className="text-kicker font-bold uppercase text-accent">Advisor-led planning</p>
-              <p className="mt-1 text-sm font-semibold leading-5 text-primary-foreground sm:text-base">{business.ownerName}</p>
-              <p className="mt-1 text-sm leading-5 text-primary-foreground/70">Life, health insurance, education and retirement planning guidance.</p>
-            </div>
-          </div>
-          <a href={contact.address.mapsUrl} target="_blank" rel="noopener noreferrer" className="interactive-lift touch-press mx-auto mt-3 flex min-h-11 max-w-[390px] items-start gap-3 rounded-lg border border-primary-foreground/15 bg-primary-foreground/8 p-3 text-primary-foreground/78 transition sm:hidden" data-testid="link-hero-address-map">
-            <MapPin size={17} className="mt-0.5 shrink-0 text-accent" />
-            <span className="text-sm leading-5">{contact.address.shortLabel}</span>
-          </a>
-        </div>
-
-        <div className="relative z-10 order-2 max-w-2xl lg:order-1">
-          <div className="reveal mb-4 flex items-center gap-3 text-kicker font-bold uppercase text-accent sm:mb-6">
-            <span className="h-px w-7 bg-accent" /> Financial clarity, made personal
-          </div>
-          <h1 className="reveal reveal-delay-1 max-w-[13ch] font-display text-hero-fluid leading-[1.02] text-primary-foreground sm:max-w-[14ch]">
-            Planning that protects <em className="text-accent">your family.</em>
-          </h1>
-          <p className="reveal reveal-delay-2 mt-5 measure-readable text-body-fluid leading-8 text-primary-foreground/78 sm:mt-7">
-            {business.name} provides portfolio guidance, wealth planning, insurance support, mutual fund advisory, retirement planning, child education planning, tax-saving guidance, general insurance solutions, loan assistance, and related financial services.
+    <section id="home" className="hero-section" aria-labelledby="hero-heading">
+      <Container className="hero-layout">
+        <div className="hero-copy">
+          <p className="eyebrow reveal">
+            <span /> FINANCIAL PLANNING, MADE PERSONAL
           </p>
-          <div className="reveal reveal-delay-3 mt-7 grid gap-3 min-[390px]:grid-cols-2 sm:mt-9 sm:flex sm:flex-wrap sm:items-center">
-            <button onClick={onContactClick} className="touch-target touch-press group flex items-center justify-center gap-3 rounded-md bg-accent px-5 text-sm font-bold text-primary transition-all hover:bg-accent/90" data-testid="button-hero-consultation">
-              Book a Consultation <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+          <h1 id="hero-heading" className="reveal reveal-delay-1">
+            A little planning.
+            <br />A world of
+            <br />
+            <em>possibilities.</em>
+          </h1>
+          <p className="hero-description reveal reveal-delay-2">
+            For the life you’re building. And the people you’re building it for.
+            Bring your goals to life with thoughtful investment and insurance
+            guidance.
+          </p>
+          <div className="hero-actions reveal reveal-delay-3">
+            <button
+              onClick={onContactClick}
+              className="button-primary"
+              data-testid="button-hero-consultation"
+            >
+              <CalendarDays size={18} /> Let’s plan your future
             </button>
-            <a href={contact.whatsapp.href} target="_blank" rel="noopener noreferrer" className="touch-target touch-press flex items-center justify-center gap-2 rounded-md border border-primary-foreground/30 px-5 text-sm font-semibold text-primary-foreground transition-all hover:border-accent hover:text-accent" data-testid="link-hero-whatsapp">
-              <MessageCircle size={16} /> WhatsApp Us
+            <a href="#planner" className="button-text">
+              Explore your possibilities
             </a>
           </div>
-          <div className="reveal reveal-delay-4 mt-7 grid gap-2 text-sm text-primary-foreground/76 sm:mt-9 sm:grid-cols-2">
-            {['Investments with context', 'Insurance and Mediclaim guidance', 'Education and retirement focus', 'No return promises'].map((item) => (
-              <div key={item} className="flex items-center gap-2"><Check size={15} className="text-accent" /> {item}</div>
-            ))}
+          <div className="hero-advisor reveal reveal-delay-4">
+            <PortraitPicture className="hero-avatar" sizes="46px" />
+            <div>
+              <p>
+                Personal guidance by <strong>Smita Tapadia</strong>
+              </p>
+              <span>Helping 1,900+ families plan with confidence</span>
+            </div>
           </div>
-          <a href={contact.address.mapsUrl} target="_blank" rel="noopener noreferrer" className="interactive-lift touch-press mt-8 hidden max-w-md items-start gap-3 rounded-xl border border-primary-foreground/15 bg-primary-foreground/8 p-4 text-primary-foreground/78 transition sm:flex" data-testid="link-hero-address-map-desktop">
-            <ShieldCheck size={19} className="mt-0.5 shrink-0 text-accent" />
-            <span className="text-sm leading-6"><strong className="text-primary-foreground">{business.professionalPositioning}</strong><br />Office: {contact.address.full}</span>
-          </a>
+        </div>
+        <div
+          className="hero-visual"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Financial goals in pictures"
+          tabIndex={0}
+          onMouseEnter={() => setInteracting(true)}
+          onMouseLeave={() => setInteracting(false)}
+          onFocusCapture={() => setInteracting(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setInteracting(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+              event.preventDefault();
+              select(active + (event.key === "ArrowRight" ? 1 : -1));
+            }
+          }}
+        >
+          {slides.map((slide, index) => (
+            <div
+              key={slide.image}
+              className={`hero-slide ${active === index ? "is-active" : ""}`}
+              aria-hidden={active !== index}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${slides.length}`}
+            >
+              <img
+                src={slide.image}
+                alt={slide.alt}
+                width={900}
+                height={1000}
+                fetchPriority={index === 0 ? "high" : undefined}
+                loading={index === 0 ? "eager" : "lazy"}
+              />
+              <div className="hero-image-shade" />
+              <div className="hero-image-copy">
+                <p>{slide.category}</p>
+                <h2>{slide.title}</h2>
+                <span>{slide.copy}</span>
+              </div>
+            </div>
+          ))}
+          <div className="hero-image-badge">
+            <span className="badge-check">
+              <Check size={13} strokeWidth={3} />
+            </span>{" "}
+            Your goals. Our guidance.
+          </div>
+          <button
+            className="carousel-play"
+            onClick={() => setPlaying(!playing)}
+            aria-label={
+              playing ? "Pause picture carousel" : "Play picture carousel"
+            }
+          >
+            {playing ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+          <div className="hero-carousel-controls">
+            <div className="carousel-dots">
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.image}
+                  aria-label={`Show picture ${index + 1}: ${slide.copy}`}
+                  aria-pressed={index === active}
+                  className={active === index ? "is-active" : ""}
+                  onClick={() => select(index)}
+                >
+                  <span />
+                </button>
+              ))}
+            </div>
+            <div className="carousel-step">
+              <button
+                onClick={() => select(active - 1)}
+                aria-label="Previous picture"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                onClick={() => select(active + 1)}
+                aria-label="Next picture"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </Container>
+      <Container>
+        <div className="hero-footnote">
+          <span>INVEST IN WHAT MATTERS</span>
+          <div />
+          <p>
+            A child’s education. A protected family. A retirement on your terms.
+          </p>
         </div>
       </Container>
     </section>

@@ -16,7 +16,7 @@ export function MobileActionBar({ onContactClick }: MobileActionBarProps) {
       <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className="touch-target touch-press flex items-center justify-center gap-1.5 rounded-md border border-border bg-card text-sm font-bold text-primary">
         <MessageCircle size={15} /> WhatsApp
       </a>
-      <button onClick={onContactClick} className="touch-target touch-press rounded-md bg-accent px-2 text-sm font-bold text-primary">
+      <button onClick={onContactClick} className="touch-target touch-press rounded-md bg-primary px-2 text-sm font-bold text-primary-foreground">
         Consult
       </button>
     </div>

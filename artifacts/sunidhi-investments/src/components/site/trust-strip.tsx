@@ -1,16 +1,46 @@
-import { siteConfig } from '@/config/site';
-
+import {
+  GraduationCap,
+  HeartHandshake,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { Container } from "@/components/layout";
+const points = [
+  {
+    icon: Users,
+    title: "1,900+ families",
+    copy: "A personal approach to every plan",
+  },
+  {
+    icon: GraduationCap,
+    title: "Knowledge that guides",
+    copy: "MBA Finance · IIM Lucknow programme",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Protection comes first",
+    copy: "Life, health & family security",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Here for the long term",
+    copy: "A conversation that continues",
+  },
+];
 export function TrustStrip() {
   return (
-    <section className="relative z-20 mx-auto -mt-6 max-w-6xl px-3 sm:-mt-8 sm:px-6">
-      <div className="grid overflow-hidden rounded-lg border border-border bg-card shadow-xl shadow-primary/10 sm:grid-cols-2 lg:grid-cols-4">
-        {siteConfig.trustPoints.map(({ title, copy, icon: Icon }, index) => (
-          <div key={title} className={`flex min-h-[88px] items-center gap-3 px-4 py-4 sm:px-5 sm:py-5 ${index < 3 ? 'border-b sm:border-r lg:border-b-0' : ''} ${index === 1 ? 'sm:border-r-0 lg:border-r' : ''}`}>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"><Icon size={19} strokeWidth={1.8} /></div>
-            <div><h3 className="font-heading text-sm font-bold leading-5 text-primary">{title}</h3><p className="mt-1 text-sm leading-5 text-muted-foreground sm:text-[13px]">{copy}</p></div>
+    <section className="trust-strip" aria-label="Our approach">
+      <Container className="trust-grid">
+        {points.map(({ icon: Icon, title, copy }) => (
+          <div className="trust-item" key={title}>
+            <Icon size={28} strokeWidth={1.4} />
+            <div>
+              <h2>{title}</h2>
+              <p>{copy}</p>
+            </div>
           </div>
         ))}
-      </div>
+      </Container>
     </section>
   );
 }
